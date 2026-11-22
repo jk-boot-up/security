@@ -1136,6 +1136,114 @@ def batch(targets, wait_hours=6):
     print("batch finished: %d uploaded, %d failed; see %s" % (done, failed, LOG))
 
 
+# One playlist with every video, beginner to advanced, in the order of java/index.md.
+# YouTube lists a playlist in the order videos were added, so they are added in that order.
+FULL_PLAYLIST = "Security Concepts in Java - Full Course, Beginner to Advanced"
+FULL_DONE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "full-playlist-done.txt")
+
+
+def full_playlist():
+    """Add every video to the full-course playlist, keeping its other playlists."""
+    add_to_playlists([], lambda r: [FULL_PLAYLIST], FULL_DONE)
+
+
+def open_playlist_list(page, first):
+    page.locator("ytcp-video-metadata-playlists ytcp-dropdown-trigger, "
+                 "#playlists-container ytcp-dropdown-trigger").first.click()
+    page.wait_for_function("() => [...document.querySelectorAll('button')].some("
+                           "b => b.textContent.trim() === 'Done' "
+                           "&& b.getBoundingClientRect().width > 0)", timeout=15000)
+    for _ in range(30):
+        if playlist_state(page, first) is not None:
+            break
+        time.sleep(0.5)
+    time.sleep(1)
+
+
+def ticked(page, known):
+    """Which of the known playlists are ticked in the open list."""
+    out = []
+    for k in known:
+        st = playlist_state(page, k)
+        if st and st["checked"]:
+            out.append(k)
+    return out
+
+
+def ensure_playlists(page, vid, names):
+    """Make the video sit in every playlist in `names`, keeping the ones it is
+    already in. The ticks are read before and after the change and again after
+    a reload, so a tick that clears another one is caught and stops the run."""
+    known = list(json.load(open(os.path.join(REPO, "docs", "youtube-playlists.json")))) \
+        + list(LEVEL_PLAYLISTS.values())
+    page.goto("https://studio.youtube.com/video/%s/edit" % vid)
+    page.locator("#title-textarea #textbox").first.wait_for(timeout=60000)
+    time.sleep(2)
+    open_playlist_list(page, known[0])
+    kept = ticked(page, known)                        # playlists it is already in
+    for n in names:
+        if playlist_state(page, n) is None:
+            create_playlist(page, n)
+        st = playlist_state(page, n)
+        if not st["checked"]:
+            page.mouse.click(st["x"], st["y"])
+            time.sleep(1)
+    want = list(dict.fromkeys(kept + list(names)))
+    now = ticked(page, known)
+    if set(now) != set(want):
+        raise RuntimeError("%s: ticks before Save %s, wanted %s; stopped" % (vid, now, want))
+    press_button(page, "Done")
+    if button_box(page, "Save"):
+        press_button(page, "Save")
+        page.wait_for_function("() => ![...document.querySelectorAll('button')].some("
+                               "b => b.textContent.trim() === 'Save' && !b.disabled "
+                               "&& b.getBoundingClientRect().width > 0)", timeout=30000)
+    for _ in range(3):                                # the list can load slowly after a reload
+        page.reload()
+        page.locator("#title-textarea #textbox").first.wait_for(timeout=60000)
+        time.sleep(3)
+        open_playlist_list(page, known[0])
+        after = ticked(page, known)
+        press_button(page, "Done")
+        if set(after) == set(want):
+            break
+    if set(after) != set(want):
+        raise RuntimeError("%s: after Save in %s, wanted %s; stopped" % (vid, after, want))
+    return "; ".join(after)
+
+
+def add_to_playlists(targets, names_of, done_file):
+    """For each project in learning order, ensure it is in names_of(rel); resumable."""
+    reg = load_registry()
+    done = set(open(done_file).read().split()) if os.path.exists(done_file) else set()
+    order = [r for r in sorted(reg, key=learning_key) if not targets or r in targets]
+    pw, page = attach()
+    for n, rel in enumerate(order, 1):
+        vid = reg[rel]["id"]
+        if vid in done:
+            continue
+        try:
+            after = ensure_playlists(page, vid, names_of(rel))
+        except Exception as e:
+            print("FAILED %s: %s  screenshot: %s" % (rel, str(e).splitlines()[0], shot(page, "failed-" + vid)),
+                  flush=True)
+            pw.stop()
+            sys.exit(1)
+        with open(done_file, "a") as f:
+            f.write(vid + "\n")
+        print("%3d/%d %s -> %s" % (n, len(order), rel, after), flush=True)
+    pw.stop()
+
+
+LEVEL_PLAYLISTS = {"beginner": "Security Basics in Java - Beginner Course",
+                   "intermediate": "Applied Security in Java - Intermediate Course",
+                   "advanced": "Specialized Security in Java - Advanced Course"}
+
+
+def module_playlist(rel):
+    return playlist(rel.split("/")[1], rel.split("/")[2])
+
+
 def log(line):
     print(line, flush=True)
     with open(LOG, "a") as f:
@@ -1187,6 +1295,16 @@ def main():
         time.sleep(3)
         print("moved:", shot(page, "move-playlist"))
         pw.stop()
+    elif cmd == "full-playlist":                     # every video, in learning order, in one playlist
+        full_playlist()
+    elif cmd == "module-and-level-playlists":        # both, in one pass per video
+        here = os.path.dirname(os.path.abspath(__file__))
+        add_to_playlists(args, lambda r: [module_playlist(r), LEVEL_PLAYLISTS[r.split("/")[0]]],
+                         os.path.join(here, "module-level-done.txt"))
+    elif cmd == "level-playlists":                   # one playlist per level, in learning order
+        here = os.path.dirname(os.path.abspath(__file__))
+        add_to_playlists(args, lambda r: [LEVEL_PLAYLISTS[r.split("/")[0]]],
+                         os.path.join(here, "level-done.txt"))
     elif cmd == "state":                             # what the upload window shows
         pw, page = attach()
         print(page.evaluate("""() => ({
