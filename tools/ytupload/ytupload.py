@@ -37,10 +37,8 @@ PROFILE = os.path.expanduser("~/.ytupload-chrome")
 SHOTS = os.path.join(PROFILE, "screenshots", "security")
 THUMBNAIL = "thumbnail-security-photo-cyan-theme.png"
 
-# Two playlists per module (docs/beginner-plan.md, section 8): the plain-Java videos,
-# and the versions that add a framework or tool, never mixed.
-PLAIN_SUFFIX = " - Without Tools"
-FRAMEWORK_SUFFIX = " - With Tools"
+# The modules that hold videos, with their display names. Every video goes into the
+# channel's one security playlist (FULL_PLAYLIST, below), whatever its module.
 PLAYLISTS = {
     "foundations": "Security Foundations in Java",
     "identity": "Identity Basics in Java",
@@ -179,9 +177,10 @@ def is_framework(module, slug):
 
 
 def playlist(module, slug):
-    """Plain-Java and with-tools videos go to separate playlists, never mixed."""
-    name = PLAYLISTS[module]
-    return name + (FRAMEWORK_SUFFIX if is_framework(module, slug) else PLAIN_SUFFIX)
+    """The channel keeps one playlist for every security video, beginner to advanced, in the
+    order of the learning path (java/index.md). A new upload lands at its end; move it to its
+    place on the youtube.com playlist page ("Move to top/bottom" or a drag)."""
+    return FULL_PLAYLIST
 
 
 # ---------------------------------------------------------------- the browser
@@ -1136,8 +1135,8 @@ def batch(targets, wait_hours=6):
     print("batch finished: %d uploaded, %d failed; see %s" % (done, failed, LOG))
 
 
-# One playlist with every video, beginner to advanced, in the order of java/index.md.
-# YouTube lists a playlist in the order videos were added, so they are added in that order.
+# The one playlist: every video, beginner to advanced, in the order of java/index.md.
+# Its ordering is Manual; videos were added in that order, and a later one is moved into place.
 FULL_PLAYLIST = "Security Concepts in Java - Full Course, Beginner to Advanced"
 FULL_DONE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "full-playlist-done.txt")
 
@@ -1174,8 +1173,7 @@ def ensure_playlists(page, vid, names):
     """Make the video sit in every playlist in `names`, keeping the ones it is
     already in. The ticks are read before and after the change and again after
     a reload, so a tick that clears another one is caught and stops the run."""
-    known = list(json.load(open(os.path.join(REPO, "docs", "youtube-playlists.json")))) \
-        + list(LEVEL_PLAYLISTS.values())
+    known = list(json.load(open(os.path.join(REPO, "docs", "youtube-playlists.json"))))
     page.goto("https://studio.youtube.com/video/%s/edit" % vid)
     page.locator("#title-textarea #textbox").first.wait_for(timeout=60000)
     time.sleep(2)
@@ -1235,15 +1233,6 @@ def add_to_playlists(targets, names_of, done_file):
     pw.stop()
 
 
-LEVEL_PLAYLISTS = {"beginner": "Security Basics in Java - Beginner Course",
-                   "intermediate": "Applied Security in Java - Intermediate Course",
-                   "advanced": "Specialized Security in Java - Advanced Course"}
-
-
-def module_playlist(rel):
-    return playlist(rel.split("/")[1], rel.split("/")[2])
-
-
 def log(line):
     print(line, flush=True)
     with open(LOG, "a") as f:
@@ -1297,14 +1286,6 @@ def main():
         pw.stop()
     elif cmd == "full-playlist":                     # every video, in learning order, in one playlist
         full_playlist()
-    elif cmd == "module-and-level-playlists":        # both, in one pass per video
-        here = os.path.dirname(os.path.abspath(__file__))
-        add_to_playlists(args, lambda r: [module_playlist(r), LEVEL_PLAYLISTS[r.split("/")[0]]],
-                         os.path.join(here, "module-level-done.txt"))
-    elif cmd == "level-playlists":                   # one playlist per level, in learning order
-        here = os.path.dirname(os.path.abspath(__file__))
-        add_to_playlists(args, lambda r: [LEVEL_PLAYLISTS[r.split("/")[0]]],
-                         os.path.join(here, "level-done.txt"))
     elif cmd == "state":                             # what the upload window shows
         pw, page = attach()
         print(page.evaluate("""() => ({

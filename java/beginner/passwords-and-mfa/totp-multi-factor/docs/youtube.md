@@ -64,7 +64,7 @@ totp, one-time password, two-factor authentication, 2fa, mfa, hotp, rfc 6238, ja
 
 ## Settings
 
-Uploaded Unlisted and made Public once the quality check passes (`tools/ytupload/ytquality.sh`); not made for kids; no paid promotion; altered content: No; category Science & Technology; language English; playlist: Passwords and MFA in Java - Without Tools. Never announce a next video.
+Uploaded Unlisted and made Public once the quality check passes (`tools/ytupload/ytquality.sh`); not made for kids; no paid promotion; altered content: No; category Science & Technology; language English; playlist: Security Concepts in Java - Full Course, Beginner to Advanced, at its place in learning-path order. Never announce a next video.
 
 ## Checks before saving
 

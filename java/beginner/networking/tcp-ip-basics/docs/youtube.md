@@ -44,7 +44,7 @@ tcp, ip, three-way handshake, syn flood, syn cookies, sequence numbers, networki
 
 ## Settings
 
-Uploaded Unlisted and made Public once the quality check passes (`tools/ytupload/ytquality.sh`); not made for kids; no paid promotion; altered content: No; category Science & Technology; language English; playlist: Networking for Security in Java - Without Tools. Never announce a next video.
+Uploaded Unlisted and made Public once the quality check passes (`tools/ytupload/ytquality.sh`); not made for kids; no paid promotion; altered content: No; category Science & Technology; language English; playlist: Security Concepts in Java - Full Course, Beginner to Advanced, at its place in learning-path order. Never announce a next video.
 
 ## Checks before saving
 

@@ -23,59 +23,13 @@ Every video is checked as YouTube serves it before it goes public: each slide's 
 | Advanced | 34 | 0 | 34 |
 | **All** | **151** | **56** | **151** |
 
-## Playlists
+## Playlist
 
-Two per module: the plain-Java videos, and the versions that add a framework or tool.
+One playlist for every video, beginner to advanced, in learning-path order.
 
 | Playlist | On YouTube | Projects |
 | --- | ---: | ---: |
-| Security Foundations in Java - Without Tools | 2 | 2 |
-| Identity Basics in Java - Without Tools | 1 | 1 |
-| Identity Basics in Java - With Tools | 2 | 2 |
-| Passwords and MFA in Java - Without Tools | 3 | 3 |
-| Passwords and MFA in Java - With Tools | 3 | 3 |
-| Cryptography Basics in Java - Without Tools | 5 | 5 |
-| Cryptography Basics in Java - With Tools | 3 | 3 |
-| Networking for Security in Java - Without Tools | 3 | 3 |
-| Networking for Security in Java - With Tools | 4 | 4 |
-| TLS and Certificates in Java - Without Tools | 3 | 3 |
-| TLS and Certificates in Java - With Tools | 4 | 4 |
-| Safe Habits in Java - Without Tools | 3 | 3 |
-| Safe Habits in Java - With Tools | 5 | 5 |
-| Web Security in Java - Without Tools | 8 | 8 |
-| Web Security in Java - With Tools | 7 | 7 |
-| Secure Configuration in Java - Without Tools | 2 | 2 |
-| Secure Configuration in Java - With Tools | 2 | 2 |
-| API Security in Java - Without Tools | 4 | 4 |
-| API Security in Java - With Tools | 3 | 3 |
-| Identity and Access in Java - Without Tools | 6 | 6 |
-| Identity and Access in Java - With Tools | 6 | 6 |
-| TLS in Practice in Java - Without Tools | 4 | 4 |
-| TLS in Practice in Java - With Tools | 4 | 4 |
-| Secure Coding in Java - Without Tools | 4 | 4 |
-| Secure Coding in Java - With Tools | 4 | 4 |
-| Secrets and Supply Chain Security in Java - Without Tools | 4 | 4 |
-| Secrets and Supply Chain Security in Java - With Tools | 4 | 4 |
-| Platform Hardening in Java - Without Tools | 2 | 2 |
-| Platform Hardening in Java - With Tools | 2 | 2 |
-| Detection and Response in Java - Without Tools | 3 | 3 |
-| Detection and Response in Java - With Tools | 2 | 2 |
-| Secure Design in Java - Without Tools | 3 | 3 |
-| Secure Design in Java - With Tools | 2 | 2 |
-| Cloud Security Without a Cloud in Java - Without Tools | 1 | 1 |
-| Cloud Security Without a Cloud in Java - With Tools | 2 | 2 |
-| Infrastructure as Code Security in Java - With Tools | 2 | 2 |
-| Kubernetes and Container Security in Java - With Tools | 4 | 4 |
-| DevSecOps Pipelines in Java - With Tools | 4 | 4 |
-| Service Identity and Zero Trust in Java - With Tools | 4 | 4 |
-| Applied Cryptography and PKI in Java - With Tools | 4 | 4 |
-| Applied Cryptography and PKI in Java - Without Tools | 1 | 1 |
-| Detection Engineering in Java - With Tools | 1 | 1 |
-| Detection Engineering in Java - Without Tools | 2 | 2 |
-| Offensive Security Methodology in Java - With Tools | 3 | 3 |
-| Resilience and Recovery in Java - With Tools | 2 | 2 |
-| Governance, Risk and Compliance in Java - Without Tools | 1 | 1 |
-| Governance, Risk and Compliance in Java - With Tools | 3 | 3 |
+| Security Concepts in Java - Full Course, Beginner to Advanced | 151 | 151 |
 
 ## Beginner
 

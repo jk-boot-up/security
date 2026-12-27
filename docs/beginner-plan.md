@@ -288,28 +288,19 @@ uploaded.
 - Chapters are timed from the uploaded video's own `.srt`: start at `00:00`, at least three.
 - Title at most 100 characters (aim for 60), description at most 5,000, tags at most 500.
 - Every video's tags include the author's name, "Jayasekhar Konduru", and the repository,
-  "github.com/jk-boot-up/security/", so a search for either finds all of them. The playlist named in each sheet is the project's own module playlist.
+  "github.com/jk-boot-up/security/", so a search for either finds all of them. The playlist named in each sheet is the one security playlist.
 
 **Settings:** uploaded Unlisted, made Public once the quality check passes; not made for kids; no paid promotion; altered
 content **No**; category Science & Technology; language English set before subtitles; captions
 from the `.srt`; thumbnail uploaded; end screen to an already published video; never announce
 a next video.
 
-**Playlists:** per language, then two per module, never mixed. The tables below are the Java
-playlists. Go and C++ get the same set with "in Go" or "in C++" in place of "in Java", created on
-the first upload for that language.
-
-| Module | Without tools | With tools |
-| --- | --- | --- |
-| 1 Foundations | Security Foundations in Java - Without Tools | n/a |
-| 2 Identity | Identity Basics in Java - Without Tools | Identity Basics in Java - With Tools |
-| 3 Passwords and MFA | Passwords and MFA in Java - Without Tools | Passwords and MFA in Java - With Tools |
-| 4 Cryptography | Cryptography Basics in Java - Without Tools | Cryptography Basics in Java - With Tools |
-| 5 Networking | Networking for Security in Java - Without Tools | Networking for Security in Java - With Tools |
-| 6 Transport security | TLS and Certificates in Java - Without Tools | TLS and Certificates in Java - With Tools |
-| 7 Safe habits | Safe Habits in Java - Without Tools | Safe Habits in Java - With Tools |
-
-Videos sit in learning order. Playlist names are placeholders until the first upload.
+**Playlist:** one per language. The Java videos are all in *Security Concepts in Java - Full
+Course, Beginner to Advanced*, in learning-path order (java/index.md): beginner, intermediate,
+then advanced, and a version that adds a tool straight after its plain-Java concept. The
+playlist's ordering is Manual, so a new upload is moved to its place after it lands at the end.
+Go and C++ would get one playlist each, with "in Go" or "in C++" in place of "in Java". The
+per-module and per-level playlists were deleted on 27 December 2026.
 
 **No uploads before review.** Nothing is uploaded, scheduled or published until the author has reviewed that project's rendered video, animation and docs and asked for it. Until then the pipeline stops at the local build: the upload step is limited to printing the upload sheet (`ytupload.sh sheet`), which sends nothing. Approval is per project, or per batch if the author says so.
 
