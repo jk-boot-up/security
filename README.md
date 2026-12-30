@@ -4,6 +4,9 @@ A structured, hands-on collection of notes, guides, and exercises for learning *
 
 > **Status:** Draft. Content is being added incrementally.
 
+**The website: <https://jk-boot-up.github.io/security/>**, with every project and its animation. Its front page is made by
+`python3 tools/sitekit/site.py`; run it again after a change to `java/index.md` or a README.
+
 ## Who this is for
 
 - Beginners who are new to security and want a clear starting point
