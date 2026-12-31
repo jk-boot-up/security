@@ -3,7 +3,8 @@
    It never reaches into a page's own code: it drives the page through its own
    Step and Reset buttons and reads which step is showing from the narration
    player (window.vkStep). It adds:
-     - a Light / Dim / Dark theme switch, remembered per viewer;
+     - a Light / Medium / Dark theme switch, remembered per viewer, and the
+       player's Audio on/off switch beside it;
      - a clickable timeline of the steps, a Back button and a progress bar;
      - Predict mode: before each step, the learner is asked what happens next;
      - keyboard control: arrows, space, R, N, 1-9;
@@ -40,7 +41,7 @@
       "60a5fa": "#1d4ed8", "22d3ee": "#0e7490", "fde68a": "#92400e", "86efac": "#166534"
     }
   };
-  var LABELS = { light: "☀ Light", dim: "◐ Dim", dark: "☾ Dark" };
+  var LABELS = { light: "☀ Light", dim: "◐ Medium", dark: "☾ Dark" };
   var root = document.documentElement;
   var themeCss = document.createElement("style");
   themeCss.id = "vk-theme-vars";
@@ -70,9 +71,9 @@
     "#vk-theme{display:inline-flex;border:1px solid var(--vk-334155,#334155);border-radius:999px;overflow:hidden}",
     "#vk-theme button{border:0;border-radius:0;background:transparent;color:var(--vk-94a3b8,#94a3b8);padding:6px 12px;font-size:.8rem;min-height:32px}",
     "#vk-theme button[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);color:#fff}",
-    "#vk-predict{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
+    "#vk-predict,#vk-narration{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
     "html[data-vk-theme=light] button#play,html[data-vk-theme=light] button.primary,html[data-vk-theme=light] button.on{color:#fff!important}",
-    "#vk-predict[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
+    "#vk-predict[aria-pressed=true],#vk-narration[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
     "#vk-bar{height:4px;border-radius:4px;background:var(--vk-334155,#334155);margin:10px 0 0;overflow:hidden}",
     "#vk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vk-7c3aed,#7c3aed),var(--vk-34d399,#34d399));transition:width .35s ease}",
     "#vk-timeline{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}",
@@ -94,6 +95,7 @@
     "#vk-all li a{color:var(--vk-e2e8f0,#e2e8f0);text-decoration:none;cursor:pointer}",
     "#vk-all li a:hover{text-decoration:underline}",
     "#vk-all li.here a{color:var(--vk-a78bfa,#a78bfa);font-weight:700}",
+    ".picture svg{max-height:58vh}",
     "button:focus-visible,#vk-all a:focus-visible{outline:3px solid var(--vk-a78bfa,#a78bfa);outline-offset:2px}",
     ".vk-flash{animation:vkFlash 1s ease-out}",
     "@keyframes vkFlash{0%{box-shadow:0 0 0 0 rgba(167,139,250,.9)}100%{box-shadow:0 0 0 14px rgba(167,139,250,0)}}",
@@ -179,6 +181,8 @@
   var predict = false;
   try { predict = localStorage.getItem("vk-predict") === "on"; } catch (e) {}
   top.appendChild(predictBtn);
+  var audioBtn = document.getElementById("vk-narration");
+  if (audioBtn) top.appendChild(audioBtn);
   top.appendChild(themeBox);
   var h1 = document.querySelector("h1");
   if (h1) h1.parentNode.insertBefore(top, h1);
@@ -215,7 +219,7 @@
   var keys = document.createElement("p");
   keys.id = "vk-keys";
   keys.innerHTML = "Keys: <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>Space</kbd> play/pause · " +
-    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> narration · <kbd>P</kbd> predict";
+    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> audio on/off · <kbd>P</kbd> predict";
   var controls = nextBtn.parentNode;
   controls.parentNode.insertBefore(keys, controls.nextSibling);
 
@@ -269,19 +273,22 @@
   }, true);
 
   // ---------- keyboard ----------
-  document.addEventListener("keydown", function (e) {
+  // Before the page's own keys, or one press would count twice.
+  window.addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     var k = e.key;
+    if (t && t.closest && t.closest("#pl") && (k === " " || k === "Enter")) return;      // a button of the player
+    if (/^(Arrow(Right|Left)| |[rRnNpP1-9]|Home)$/.test(k)) e.stopImmediatePropagation();
     if (k === "ArrowRight") { e.preventDefault(); if (card) { hidePredict(); passOnce = true; } nextBtn.click(); }
     else if (k === "ArrowLeft") { e.preventDefault(); hidePredict(); jump(current() - 1); }
-    else if (k === " " && playBtn && !(t && t.tagName === "BUTTON")) { e.preventDefault(); playBtn.click(); }
+    else if (k === " " && playBtn && !(t && t.tagName === "BUTTON")) { e.preventDefault(); (document.getElementById("pl-play") || playBtn).click(); }
     else if (k === "r" || k === "R" || k === "Home") { hidePredict(); resetBtn.click(); }
     else if (k === "n" || k === "N") { var nb = document.getElementById("vk-narration") || document.getElementById("audio"); if (nb) nb.click(); }
     else if (k === "p" || k === "P") setPredict(!predict);
     else if (/^[1-9]$/.test(k) && +k <= N) { hidePredict(); jump(+k - 1); }
-  });
+  }, true);
 
   // ---------- show what changed ----------
   var stage = document.querySelector(".stage") || document.body;

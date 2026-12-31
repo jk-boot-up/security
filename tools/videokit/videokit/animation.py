@@ -22,6 +22,11 @@ from . import audio, narrate, tts
 
 WEB = Path(__file__).parent / "web"
 BEGIN, END = "<!-- videokit:narration -->", "<!-- /videokit:narration -->"
+# Amy, the voice of the course. The recordings are on a website of their own, one file for each text; where one is missing,
+# amy.js, which all the websites share, makes her speak inside the browser.
+AMY = '<script src="https://jk-boot-up.github.io/voice/amy.js"></script>\n'\
+    '<script src="https://jk-boot-up.github.io/player/player.js"></script>'      # and the player bar, shared as well
+CLIPS = "https://jk-boot-up.github.io/security-voices/amy/"
 BLOCK = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", re.S)
 
 
@@ -48,11 +53,17 @@ def themeable(html):
                   lambda m: m.group(1) + colours(m.group(2)) + m.group(3), html)
 
 
+def clip_name(text):
+    return hashlib.sha1(" ".join(text.split()).encode()).hexdigest()[:16]
+
+
 def inject(html, texts, audio_dir="audio"):
     js = (WEB / "player.js").read_text().replace("__VK_STEPS__", json.dumps(texts)) \
-        .replace("__VK_AUDIO_DIR__", audio_dir)
+        .replace("__VK_AUDIO_DIR__", audio_dir).replace("__VK_FROM__", CLIPS) \
+        .replace("__VK_CLIPS__", json.dumps([clip_name(t) for t in texts])) \
+        .replace("__VK_WAITS__", str("vkSpeaking" in BLOCK.sub("", html)).lower())
     ux = (WEB / "ux.js").read_text()
-    block = "%s\n<script>\n%s</script>\n<script>\n%s</script>\n%s\n" % (BEGIN, js, ux, END)
+    block = "%s\n%s\n<script>\n%s</script>\n<script>\n%s</script>\n%s\n" % (BEGIN, AMY, js, ux, END)
     html = themeable(BLOCK.sub("", html))
     if audio_dir != "audio":
         # A page that plays its own clips names "audio/step-N.m4a"; a version's
@@ -60,6 +71,26 @@ def inject(html, texts, audio_dir="audio"):
         html = re.sub(r"""(["'`])audio/""", lambda m: m.group(1) + audio_dir + "/", html)
     i = html.lower().rfind("</body>")
     return html[:i] + block + html[i:] if i >= 0 else html + block
+
+
+def publish(root, checkout):
+    """Copy the recordings that the website still misses to a checkout of its voices repository, small enough for the web."""
+    out, new, lost = Path(checkout).expanduser() / "amy", 0, []
+    out.mkdir(parents=True, exist_ok=True)
+    for page in sorted(Path(root).glob("**/docs/animation.html")):
+        for n, text in enumerate(steps(page), 1):
+            to = out / (clip_name(text) + ".m4a")
+            own = [page.parent / d / ("step-%d.m4a" % n) for d in ("audio-amy-slow", "audio")]
+            own = [p for p in own if p.exists()]
+            if not text or to.exists():
+                continue
+            if not own:
+                lost.append("%s step %d" % (page, n))
+                continue
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(own[0]), "-ac", "1", "-ar", "24000", "-c:a", "aac", "-b:a", "40k",
+                            "-movflags", "+faststart", str(to)], check=True)
+            new += 1
+    return "%d new recordings, %d in all%s" % (new, len(list(out.glob("*.m4a"))), "".join("\nnot recorded: " + l for l in lost))
 
 
 def voice(texts, settings, out_dir, force=False):

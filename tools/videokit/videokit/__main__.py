@@ -3,6 +3,7 @@
     videokit.sh all       <project>   slides, narrate, video, subtitles
     videokit.sh <stage>   <project>   one stage: slides | narrate | video | subtitles
     videokit.sh animation <project>   voice docs/animation.html; add narration + step play/pause
+    videokit.sh publish   <folder>    copy new animation recordings, small, to a checkout of the voices repository
     videokit.sh clean     <project>   delete build/, including the narration cache
     videokit.sh voices                list the Kokoro voices
 
@@ -32,6 +33,14 @@ def main(argv):
     if cmd == "voices":
         from .tts.kokoro import KokoroEngine
         print(" ".join(KokoroEngine().voices()))
+        return
+
+    if cmd == "publish":
+        from pathlib import Path
+        from . import animation
+        if not rest:
+            raise SystemExit("videokit: publish to which checkout of the voices repository?")
+        print(animation.publish(Path(__file__).resolve().parents[3], rest[0]))
         return
 
     if cmd == "animation":
